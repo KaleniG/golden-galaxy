@@ -10,6 +10,8 @@
 , findutils
 , gnugrep
 , gnused
+, libx11
+, libxrandr
 , libnotify
 , p7zip
 , util-linux
@@ -37,12 +39,17 @@ stdenv.mkDerivation {
 
   src = lib.fileset.toSource {
     root = ./.;
-    fileset = lib.fileset.unions [ ./golden-galaxy ./icon.png ];
+    fileset = lib.fileset.unions [ ./golden-galaxy ./icon.png ./cover.c ];
   };
 
   nativeBuildInputs = [ makeWrapper copyDesktopItems ];
+  buildInputs = [ libx11 libxrandr ];
   dontConfigure = true;
-  dontBuild = true;
+  buildPhase = ''
+    runHook preBuild
+    $CC -O2 -Wall -Wextra -o cover cover.c -lX11 -lXrandr
+    runHook postBuild
+  '';
 
   desktopItems = [
     (makeDesktopItem {
@@ -60,11 +67,12 @@ stdenv.mkDerivation {
     runHook preInstall
     install -Dm755 golden-galaxy $out/bin/golden-galaxy
     install -Dm644 icon.png $out/share/icons/hicolor/256x256/apps/golden-galaxy.png
+    install -Dm755 cover $out/libexec/golden-galaxy/cover
     runHook postInstall
   '';
 
   postFixup = ''
-    wrapProgram $out/bin/golden-galaxy ${lib.escapeShellArgs wrapperArgs}
+    wrapProgram $out/bin/golden-galaxy ${lib.escapeShellArgs wrapperArgs} --set GOLDENGALAXY_COVER $out/libexec/golden-galaxy/cover
   '';
 
   meta = {
