@@ -84,7 +84,7 @@ There is also `overlays.default`, which adds `pkgs.golden-galaxy`.
 
 ```sh
 sudo dpkg --add-architecture i386 && sudo apt update
-sudo apt install wine wine32:i386 7zip xdotool gcc libx11-dev xwayland libxrandr-dev
+sudo apt install wine wine32:i386 7zip xdotool gcc libx11-dev xwayland libxrandr-dev zenity
 ```
 
 Then, in the folder with this README:
@@ -98,7 +98,7 @@ Then, in the folder with this README:
 ## Fedora
 
 ```sh
-sudo dnf install wine 7zip xdotool gcc libX11-devel xorg-x11-server-Xwayland libXrandr-devel
+sudo dnf install wine 7zip xdotool gcc libX11-devel xorg-x11-server-Xwayland libXrandr-devel zenity
 ```
 
 Then the same three commands as for [Debian](#debian-ubuntu-mint).
@@ -106,7 +106,7 @@ Then the same three commands as for [Debian](#debian-ubuntu-mint).
 ## Arch
 
 ```sh
-sudo pacman -S wine 7zip xdotool gcc libx11 xorg-xwayland libxrandr
+sudo pacman -S wine 7zip xdotool gcc libx11 xorg-xwayland libxrandr zenity
 ```
 
 Then the same three commands as for [Debian](#debian-ubuntu-mint).
@@ -114,8 +114,8 @@ Then the same three commands as for [Debian](#debian-ubuntu-mint).
 ## Other Linux
 
 Install Wine 10 or newer with support for 32-bit programs, and `7z` (or `bsdtar`) for the archive,
-`xdotool`, `gcc` with the headers of X11, `Xwayland`. Then use the same three commands as for
-[Debian](#debian-ubuntu-mint).
+`xdotool`, `gcc` with the headers of X11, `Xwayland`, `zenity`. Then use the same three commands as
+for [Debian](#debian-ubuntu-mint).
 
 ## Windows
 
@@ -130,10 +130,17 @@ Not tested here.
 
 It is played with the mouse. Escape or Alt + F4 leaves the game.
 
+**Full screen or a small window:** the game asks when it starts. To skip the question, right-click
+the game in the app menu, or run `golden-galaxy play` or `golden-galaxy window`. The game's picture
+has 800x480 points, and the window shows it at twice that size; for another size, put it behind, for
+example `golden-galaxy window 1200x720`. The window needs a desktop with Wayland.
+
 All commands:
 
 ```
-golden-galaxy                  start the game
+golden-galaxy                  start the game; asks whether to use full screen or a window
+golden-galaxy play             start it in full screen
+golden-galaxy window [SIZE]    start it in a window, 1600x960 if you don't say how large
 golden-galaxy install [FILE]   set everything up
 golden-galaxy menu             add the game to the app menu (not needed on NixOS)
 golden-galaxy status           show what is installed where
@@ -154,8 +161,16 @@ what to click.
 **Full screen.** The game switches the screen to a small resolution. With Wine's setting
 `EmulateModeset`, Wine enlarges the picture instead, and the real screen stays as it is.
 
+**The small window.** The game itself only knows full screen. For the window, it gets an X server of
+its own (`Xwayland`), which is that window: the game fills its screen as always, and that is just
+the window. `frame.c` gives the window the name and icon of the game, and keeps its size.
+
 **While it starts,** the game shows a small window and white areas before its picture. `cover.c`, a
 small program, keeps the screen black until the picture is there.
+
+**No black bars in the window.** The game chooses the smallest screen mode that its picture of
+800x480 fits in, and Wine has none of exactly that size. `cover.c` adds one to the X server of the
+window, so that the picture fills it.
 
 **A screen of its own.** Wine draws the enlarged picture of this game at the left edge of the
 screen, but the mouse acts as if it was in the middle. So the script starts the game in an X server
